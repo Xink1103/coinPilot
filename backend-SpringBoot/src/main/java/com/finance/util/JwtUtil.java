@@ -5,6 +5,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import javax.crypto.SecretKey;
 import lombok.extern.slf4j.Slf4j;
@@ -15,8 +16,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class JwtUtil {
 
-    // 從 application.properties 讀取設定
-    @Value("${jwt.secret:mySecretKey123456789012345678901234567890}")
+    @Value("${jwt.secret}")
     private String secretString;
 
     @Value("${jwt.expiration:432000000}") // 5 天
@@ -29,12 +29,7 @@ public class JwtUtil {
     @PostConstruct
     public void init() {
         // 設定金鑰
-        if (secretString != null && !secretString.isEmpty()) {
-            SECRET_KEY = Keys.hmacShaKeyFor(secretString.getBytes());
-        } else {
-            SECRET_KEY = Jwts.SIG.HS256.key().build();
-        }
-
+        SECRET_KEY = Keys.hmacShaKeyFor(secretString.getBytes(StandardCharsets.UTF_8));
         EXPIRATION_TIME = this.expirationTimeInstance;
     }
 
